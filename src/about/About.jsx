@@ -9,6 +9,7 @@ import { FIGMA_URL, CV_FILE } from '../links.js';
 import CrowdChart from '../crowd/CrowdChart.jsx';
 import Cell3D from './Cell3D.jsx';
 import { TUBES, CHART } from '../content.js';
+import { keepLang } from '../lang.js';
 import {
   TOP,
   NAV,
@@ -23,7 +24,8 @@ import {
 } from './content.js';
 
 /* This page lives one folder below the prototype */
-const HOME = '../',
+/* back to the prototype, in the language the reader came from (this page itself is English only) */
+const HOME = keepLang('../'),
   CV = '../' + CV_FILE;
 const FIGMA_EMBED =
   FIGMA_URL.replace('https://www.figma.com/', 'https://embed.figma.com/') +

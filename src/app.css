@@ -841,6 +841,12 @@ button {
     display: none;
   }
 }
+/* German captions under a model are longer ("Abb. 1 Rotes Blutkörperchen"): they wrap, so they stay clear of the note beside them */
+:lang(de) .overlay .sg-cap {
+  white-space: normal;
+  width: 150px;
+  line-height: 1.25;
+}
 /* a tube's name takes a tap as soon as it shows, not only at the very end of the scroll (App.jsx takes the page there) */
 .overlay .sg-tube.on {
   pointer-events: auto;

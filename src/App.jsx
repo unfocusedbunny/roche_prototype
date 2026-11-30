@@ -23,7 +23,7 @@ import {
   LANGUAGE,
   SHOW_GAPS,
 } from './content.js';
-import { langHref } from './lang.js';
+import { langHref, keepLang } from './lang.js';
 import { FIGMA_URL, CV_FILE } from './links.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -753,7 +753,7 @@ function Story({ onNoGL }) {
           </a>
           <a
             className="icon"
-            href="./how-it-was-made/"
+            href={keepLang('./how-it-was-made/')}
             aria-label={LINKS.about}
             data-tip={LINKS.about}
           >
@@ -869,7 +869,7 @@ function Story({ onNoGL }) {
             <Value v={t.values[valueIdx]} who={who} setWho={setWho} />
             {/* where to go next: the case study first, then the CV and the Figma file */}
             <p className="next">
-              <a href="./how-it-was-made/">
+              <a href={keepLang('./how-it-was-made/')}>
                 {LINKS.made} <span aria-hidden="true">→</span>
               </a>
               <span className="more">
