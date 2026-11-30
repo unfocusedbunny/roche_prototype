@@ -55,6 +55,21 @@
     --hand-size: 2.6rem;
   }
 }
+/* upright tablets: narrower than a small laptop but far bigger than a phone, so the type steps up as it does there
+   (without this they would get the phone's sizes on a screen twice as wide) */
+@media (max-aspect-ratio: 9/10) and (min-width: 641px) and (max-width: 899px) {
+  :root {
+    --word: 3rem;
+    --title: 5.5rem;
+    --title-line: 1.4rem;
+    --story: 1.4rem;
+    --body: 1.15rem;
+    --h2: 1.5rem;
+    --big: 3.4rem;
+    --note: 1.1rem;
+    --hand-size: 1.9rem;
+  }
+}
 
 * {
   box-sizing: border-box;
@@ -955,4 +970,12 @@ button {
 .plain .mono,
 .plain .small {
   font-size: 0.9rem;
+}
+
+/* upright tablets, wide or narrow: the tubes' names can be larger and need less wrapping than on a phone */
+@media (max-aspect-ratio: 9/10) and (min-width: 641px) {
+  .overlay .sg-tube {
+    width: 9rem;
+    font-size: 1rem;
+  }
 }
