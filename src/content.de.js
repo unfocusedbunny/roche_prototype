@@ -275,6 +275,7 @@ export const LINKS = {
   made: 'Wie Sangui entstanden ist (Englisch)',
   aboutShort: 'Über',
   cv: 'Lebenslauf (Englisch)',
+  cvShort: 'CV',
   figma: 'Figma',
 };
 

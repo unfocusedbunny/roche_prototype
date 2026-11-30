@@ -469,7 +469,8 @@ button {
 .icon {
   position: relative;
 }
-.icon::after {
+.icon::after,
+.tip::after {
   content: attr(data-tip);
   position: absolute;
   right: 0;
@@ -485,11 +486,13 @@ button {
   pointer-events: none;
   opacity: 0;
 }
-.icon:focus-visible::after {
+.icon:focus-visible::after,
+.tip:focus-visible::after {
   opacity: 1;
 }
 @media (hover: hover) {
-  .icon:hover::after {
+  .icon:hover::after,
+  .tip:hover::after {
     opacity: 1;
   }
 }
@@ -511,22 +514,21 @@ button {
 .links .icon {
   display: block;
 }
-/* the note under the switch on the German page: small, on the red title page only (--t is 0 there and 1 on the light pages) */
+/* the note above the switch on the German page: small, on the red title page only (--t is 0 there and 1 on the light pages) */
 .lang-note {
   position: absolute;
-  right: 26px;
-  top: 64px;
+  left: 3%;
+  bottom: calc(2.5% + var(--bar) + 46px);
   z-index: 7;
   max-width: 19rem;
   font-size: 0.8125rem;
   line-height: 1.35;
-  text-align: right;
   color: var(--cream);
   opacity: calc(1 - var(--t) * 3);
   pointer-events: none;
 }
-/* the switch to the other language: two chunky letters in an icon's place */
-.links .lang {
+/* the CV link: two chunky letters in an icon's place */
+.links .letters {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -603,6 +605,25 @@ button {
   font-size: var(--privacy);
   font-weight: var(--privacy-weight);
   color: color-mix(in srgb, var(--red) calc(var(--t) * 100%), var(--cream));
+}
+/* the switch to the other language stands beside "Privacy note", in the same type; its hover label opens above it */
+.privacy .lang {
+  position: relative;
+  display: inline-block;
+  margin-left: 1.1em;
+  padding: 10px 0;
+  font-size: var(--privacy);
+  font-weight: var(--privacy-weight);
+  text-decoration: none;
+  color: color-mix(in srgb, var(--red) calc(var(--t) * 100%), var(--cream));
+}
+.privacy .lang::after {
+  left: 0;
+  right: auto;
+  font-weight: 400;
+}
+.rm .privacy .lang {
+  transition: color 0.4s;
 }
 .privacy p {
   background: var(--cream);
@@ -724,13 +745,13 @@ button {
     /* Each step's text sits in the middle of the room between the 3D and the privacy note, with air on every side:
        a column narrower than the screen, its lines broken evenly and set flush left. The column is exactly as wide
        as its longest line (--col), so it can sit centred with the same margin left and right. The room starts at
-       --text-top and ends above the two bottom rows, which rise when the browser's bars show. --col and --text-top
+       --text-top and ends above the bottom row, which rises when the browser's bars show. --col and --text-top
        are worked out by phonePlacing() in App.jsx. */
     left: max(32px, 9vw);
     right: max(32px, 9vw);
     width: auto;
     top: var(--text-top, auto);
-    bottom: calc(108px + var(--bar));
+    bottom: calc(62px + var(--bar));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -759,8 +780,13 @@ button {
     bottom: calc(12px + var(--bar));
   }
   .privacy {
+    /* on the same row as the two buttons in the other corner */
     left: 16px;
-    bottom: calc(58px + var(--bar));
+    bottom: calc(12px + var(--bar));
+  }
+  .lang-note {
+    left: 16px;
+    bottom: calc(60px + var(--bar));
   }
   /* the title page's text sits in the room above the V, the privacy note and the buttons */
   .title {
@@ -807,6 +833,11 @@ button {
     display: none;
   }
 }
+/* a tube's name takes a tap as soon as it shows, not only at the very end of the scroll (App.jsx takes the page there) */
+.overlay .sg-tube.on {
+  pointer-events: auto;
+  cursor: pointer;
+}
 /* on upright and on narrower screens the tubes stand close together, so their names wrap and stay small */
 @media (max-aspect-ratio: 9/10), (max-width: 1250px) {
   .overlay .sg-tube {
@@ -840,7 +871,8 @@ button {
   /* the privacy note is smaller on a phone, at Mimi's request (19 Nov 2026). At this size its red on the haze, and its
      cream on the title page's red, are below the contrast the accessibility guideline asks for (about 3.2:1 and 3.8:1
      where 4.5:1 is asked); 1.2rem bold was the smallest size that passed. */
-  .privacy button {
+  .privacy button,
+  .privacy .lang {
     font-size: 1rem;
   }
   .head {

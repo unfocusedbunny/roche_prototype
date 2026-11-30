@@ -319,6 +319,8 @@ export const LINKS = {
   /* the same link on a phone, where the top row is short */
   aboutShort: 'About',
   cv: 'CV',
+  /* the two letters shown in the top corner */
+  cvShort: 'CV',
   figma: 'Figma',
 };
 

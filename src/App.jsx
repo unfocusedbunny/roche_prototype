@@ -106,9 +106,9 @@ function phonePlacing(stage) {
     H = stage.clientHeight,
     phone = W <= 640;
   const TOP_ROW = phone ? 56 : H * 0.12, // where the wordmark and the links end
-    /* the step text ends this far above the bottom edge: 108 px for the two rows under it, plus the most the browser's
+    /* the step text ends this far above the bottom edge: 62 px for the row under it (privacy note and buttons), plus the most the browser's
        bars can cover (the stage is as tall as the screen without them; .svh is as tall as the screen with them) */
-    TEXT_BOTTOM = 108 + Math.max(0, H - (stage.querySelector('.svh')?.offsetHeight ?? H)),
+    TEXT_BOTTOM = 62 + Math.max(0, H - (stage.querySelector('.svh')?.offsetHeight ?? H)),
     PICK = 48, // "Pick one", above the tubes on the last step
     CAPTIONS = 64, // the tubes' names under them, up to three lines
     GAP = 8;
@@ -378,6 +378,102 @@ function Story({ onNoGL }) {
     };
   }, [onNoGL]);
 
+  /* Picking a tube only works while the page rests at the very end of the scroll, and on a phone a swipe seldom lands
+     exactly there. So the page helps in two ways (anything the reader does to scroll takes over at once):
+       - a scroll down that stops in the second half of the last step glides on to the end;
+       - a tap on a tube or its name, from the step where the names appear, goes to the end and opens that tube. */
+  const endGlide = useRef(0),
+    modeNow = useRef(mode);
+  useEffect(() => {
+    modeNow.current = mode;
+  }, [mode]);
+  const toEnd = useCallback((then) => {
+    const from = window.scrollY,
+      to = 6 * stage.current.clientHeight;
+    cancelAnimationFrame(endGlide.current);
+    if (REDUCED || Math.abs(to - from) < 2) {
+      window.scrollTo(0, to);
+      if (then) then();
+      return;
+    }
+    const t0 = performance.now();
+    const frame = (now) => {
+      const q = Math.min(1, (now - t0) / 450);
+      window.scrollTo(0, from + (to - from) * q * (2 - q));
+      if (q < 1) {
+        endGlide.current = requestAnimationFrame(frame);
+      } else if (then) {
+        then();
+      }
+    };
+    endGlide.current = requestAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
+    if (mode !== 'scroll') {
+      return;
+    }
+    const el = stage.current,
+      layer = overlay.current;
+    let timer = 0,
+      touching = false,
+      lastY = window.scrollY,
+      down = false;
+    const settle = () => {
+      const pos = window.scrollY / el.clientHeight;
+      if (!touching && down && pos > 5.5 && pos < 5.995) {
+        toEnd();
+      }
+    };
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - lastY) > 1) {
+        down = window.scrollY > lastY;
+        lastY = window.scrollY;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(settle, 180);
+    };
+    const hold = () => {
+      touching = true;
+      clearTimeout(timer);
+      cancelAnimationFrame(endGlide.current);
+    };
+    const release = () => {
+      touching = false;
+      onScroll();
+    };
+    const wheel = () => cancelAnimationFrame(endGlide.current);
+    /* the scene opens a tube itself once the page is at the end; before that, this takes the tap there first */
+    const open = (i, tries = 0) => {
+      if (api.current && modeNow.current === 'scroll' && !api.current.scene.pick(i) && tries < 40) {
+        setTimeout(() => open(i, tries + 1), 60);
+      }
+    };
+    const onTap = (e) => {
+      const hit = e.target.closest('.sg-tube, [data-sangui-grab^="tube-"]');
+      const pos = window.scrollY / el.clientHeight;
+      if (hit && pos >= 4.5 && pos < 5.995) {
+        const i = +(hit.dataset.tube ?? hit.dataset.sanguiGrab.slice(5));
+        toEnd(() => open(i));
+      }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('touchstart', hold, { passive: true });
+    addEventListener('touchend', release, { passive: true });
+    addEventListener('touchcancel', release, { passive: true });
+    addEventListener('wheel', wheel, { passive: true });
+    layer.addEventListener('click', onTap);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(endGlide.current);
+      removeEventListener('scroll', onScroll);
+      removeEventListener('touchstart', hold);
+      removeEventListener('touchend', release);
+      removeEventListener('touchcancel', release);
+      removeEventListener('wheel', wheel);
+      layer.removeEventListener('click', onTap);
+    };
+  }, [mode, toEnd]);
+
   /* While a tube is open the page must not scroll; the results column scrolls by itself */
   useEffect(() => {
     document.documentElement.classList.toggle('locked', mode !== 'scroll');
@@ -588,6 +684,15 @@ function Story({ onNoGL }) {
 
         {/* icons only, like the two buttons below: the words are each link's name and its hover label */}
         <nav className="links" aria-label={LINKS.label}>
+          {/* the CV is spelled out, so that someone looking for it finds it at a glance */}
+          <a
+            className="icon letters"
+            href={'./' + CV_FILE}
+            aria-label={LINKS.cv}
+            data-tip={LINKS.cv}
+          >
+            {LINKS.cvShort}
+          </a>
           <a
             className="icon"
             href="./how-it-was-made/"
@@ -597,15 +702,6 @@ function Story({ onNoGL }) {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3.6a1.900 1.900 0 1 1 0 3.800 1.900 1.900 0 0 1 0-3.800zM10.200 11h3.600v7.400h-3.600z"
-                fill="currentColor"
-                fillRule="evenodd"
-              />
-            </svg>
-          </a>
-          <a className="icon" href={'./' + CV_FILE} aria-label={LINKS.cv} data-tip={LINKS.cv}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M6.5 2h11A2.500 2.500 0 0 1 20 4.500v15a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 19.500v-15A2.500 2.500 0 0 1 6.500 2zM12 6a2.600 2.600 0 1 0 0 5.200A2.600 2.600 0 0 0 12 6zM7.500 17.500h9c0-2.800-2-4.500-4.500-4.500s-4.500 1.700-4.500 4.500z"
                 fill="currentColor"
                 fillRule="evenodd"
               />
@@ -621,19 +717,8 @@ function Story({ onNoGL }) {
               <path d="M8.800 16.300h2.800v2.800a3.200 3.200 0 1 1-2.800-2.800z" />
             </svg>
           </a>
-          {/* the same page in the other language; the two letters and the label are in that language */}
-          <a
-            className="icon lang"
-            href={langHref(LANGUAGE.other)}
-            lang={LANGUAGE.other}
-            hrefLang={LANGUAGE.other}
-            aria-label={LANGUAGE.tip}
-            data-tip={LANGUAGE.tip}
-          >
-            {LANGUAGE.label}
-          </a>
         </nav>
-        {/* on the German page: who translated it and who has not read it yet. It sits under the switch and leaves with the title page. */}
+        {/* on the German page: how it was translated. It sits above the switch, in the bottom left corner, and leaves with the title page. */}
         {LANGUAGE.code === 'de' && <p className="lang-note">{LANGUAGE.note}</p>}
 
         <header className="head">
@@ -755,6 +840,17 @@ function Story({ onNoGL }) {
           >
             {PRIVACY.label}
           </button>
+          {/* the same page in the other language; the two letters and the label are in that language */}
+          <a
+            className="lang tip"
+            href={langHref(LANGUAGE.other)}
+            lang={LANGUAGE.other}
+            hrefLang={LANGUAGE.other}
+            aria-label={LANGUAGE.tip}
+            data-tip={LANGUAGE.tip}
+          >
+            {LANGUAGE.label}
+          </a>
         </div>
       </div>
     </main>
