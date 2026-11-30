@@ -119,14 +119,15 @@ button {
     --bar-max: calc(100lvh - 100svh);
   }
 }
-/* nothing to see: App.jsx measures it to learn how tall the screen is with the bars showing */
-.svh {
+/* nothing to see: App.jsx measures it to learn how much of the screen shows right now, with a phone browser's bars
+   where they are at this moment */
+.dvh {
   position: absolute;
   top: 0;
   left: 0;
   width: 0;
   height: 100%;
-  height: 100svh;
+  height: 100dvh;
   visibility: hidden;
   pointer-events: none;
 }
@@ -756,6 +757,8 @@ button {
     width: auto;
     top: var(--text-top, auto);
     bottom: calc(62px + var(--bar));
+    /* once App.jsx has measured, the room has its own height and only its top moves (the bottom above is the fallback) */
+    height: var(--text-room, auto);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -773,6 +776,7 @@ button {
   /* step 1 has the rack above it, which ends at its own line */
   .s1 {
     top: var(--text-top-1, auto);
+    height: var(--text-room-1, auto);
   }
   .step p,
   .s6b p {

@@ -106,10 +106,12 @@ function phonePlacing(stage) {
     H = stage.clientHeight,
     phone = W <= 640;
   const TOP_ROW = phone ? 56 : H * 0.12, // where the wordmark and the links end
-    /* the step text ends this far above the bottom edge: 62 px for the row under it (privacy note and buttons), plus the most the browser's
-       bars can cover (the stage is as tall as the screen without them; .svh is as tall as the screen with them) */
-    TEXT_BOTTOM = 62 + Math.max(0, H - (stage.querySelector('.svh')?.offsetHeight ?? H)),
-    PICK = 48, // "Pick one", above the tubes on the last step
+    /* the step text ends this far above the bottom edge: 62 px for the row under it (privacy note and buttons), plus
+       what the browser's bars cover right now (the stage is as tall as the screen without them; .dvh is as tall as
+       what shows at this moment). So with the bars away, as they are while a reader scrolls down, the 3D and the text
+       use the whole screen, and when the bars come back everything makes room for them. */
+    TEXT_BOTTOM = 62 + Math.max(0, H - (stage.querySelector('.dvh')?.offsetHeight ?? H)),
+    PICK = 60, // "Pick one", above the tubes on the last step, with a little air between them
     CAPTIONS = 64, // the tubes' names under them, up to three lines
     GAP = 8;
   /* how tall a step's text is, from its first line to its last (the block itself is as tall as the room it sits in) */
@@ -123,8 +125,8 @@ function phonePlacing(stage) {
       }),
     );
   /* Under the 3D, each text gets a room of its own height plus AIR above and below, so that even with the browser's
-     bars showing it does not touch the 3D or the privacy note. With the bars hidden the room is taller and the text
-     sits in its middle. Step 1's room starts under the rack; the room of steps 2 to 6 fits the longest of them. */
+     bars showing it does not touch the 3D or the privacy note. Step 1's room starts under the rack; the room of
+     steps 2 to 6 fits the longest of them. */
   const AIR = 14;
   const text1Top = H - TEXT_BOTTOM - tallest('.s1') - 2 * AIR,
     textTop = H - TEXT_BOTTOM - tallest('.s2, .s3, .s4, .s5, .s6b') - 2 * AIR;
@@ -133,8 +135,10 @@ function phonePlacing(stage) {
   /* the tubes: under "Pick one", above their captions and the text of steps 2 to 6 */
   const tubesTop = TOP_ROW + PICK,
     tubesBottom = textTop - CAPTIONS;
-  const tubeH = Math.min(0.34, Math.max(0.16, (tubesBottom - tubesTop) / H)),
-    tubeY = (tubesTop + tubesBottom) / 2 / H;
+  /* on a tall screen the tubes stop growing; they then stand at the bottom of their room, close to their names and
+     the text, and the spare room is above them */
+  const tubeH = Math.min(0.37, Math.max(0.16, (tubesBottom - tubesTop) / H)),
+    tubeY = tubesBottom / H - tubeH / 2;
   /* the model: just under the top row, as big as the width allows */
   const modelTop = TOP_ROW + 20,
     r = Math.min(W * 0.27, H * 0.13);
@@ -158,6 +162,9 @@ function phonePlacing(stage) {
     /* where the room for the text starts: under the rack for step 1, under the tubes' names for steps 2 to 6 */
     text1Top,
     textTop,
+    /* and how tall each room is: the text and its air. The text sits in the middle of it. */
+    text1Room: tallest('.s1') + 2 * AIR,
+    textRoom: tallest('.s2, .s3, .s4, .s5, .s6b') + 2 * AIR,
     /* "Pick one" stays near the tubes' caps and never climbs into the top row, so it is in view with them */
     pickTop: Math.max(TOP_ROW + 6, (tubeY - tubeH / 2) * H - 78),
     sheetTop: TOP_ROW,
@@ -336,6 +343,30 @@ function Story({ onNoGL }) {
         scene.setScroll(window.scrollY / el.clientHeight);
       }
     };
+    /* a phone's placing, put to work: the 3D's layout, and where the text, "Pick one" and the results sheet start */
+    let placed = null,
+      placing = 0;
+    const place = (phone) => {
+      scene.setLayout(phone.layout);
+      el.style.setProperty('--text-top', Math.round(phone.textTop) + 'px');
+      el.style.setProperty('--pick-top', Math.round(phone.pickTop) + 'px');
+      el.style.setProperty('--text-top-1', Math.round(phone.text1Top) + 'px');
+      el.style.setProperty('--text-room', Math.round(phone.textRoom) + 'px');
+      el.style.setProperty('--text-room-1', Math.round(phone.text1Room) + 'px');
+      el.style.setProperty('--sheet-top', Math.round(phone.sheetTop) + 'px');
+      el.style.setProperty('--sheet-gap', Math.round(phone.sheetGap) + 'px');
+    };
+    /* a placing part of the way from one to another: every number in it moves, whatever else it holds is the new one's */
+    const between = (a, b, e) =>
+      typeof b === 'number'
+        ? typeof a === 'number'
+          ? a + (b - a) * e
+          : b
+        : Array.isArray(b)
+          ? b.map((v, i) => between(a && a[i], v, e))
+          : b && typeof b === 'object'
+            ? Object.fromEntries(Object.keys(b).map((k) => [k, between(a && a[k], b[k], e)]))
+            : b;
     /* Pick the placing that fits this screen. The scene switches between its wide and narrow layouts at the same ratio.
        On a phone the page is also told where the results sheet starts (see .results in app.css). */
     const fit = () => {
@@ -343,14 +374,35 @@ function Story({ onNoGL }) {
         return;
       }
       if (el.clientWidth / el.clientHeight < 0.9) {
-        const phone = phonePlacing(el);
-        scene.setLayout(phone.layout);
-        el.style.setProperty('--text-top', Math.round(phone.textTop) + 'px');
-        el.style.setProperty('--pick-top', Math.round(phone.pickTop) + 'px');
-        el.style.setProperty('--text-top-1', Math.round(phone.text1Top) + 'px');
-        el.style.setProperty('--sheet-top', Math.round(phone.sheetTop) + 'px');
-        el.style.setProperty('--sheet-gap', Math.round(phone.sheetGap) + 'px');
+        const goal = phonePlacing(el),
+          size = el.clientWidth + ' ' + el.clientHeight,
+          key = JSON.stringify(goal);
+        if (placed && placed.key === key) {
+          return;
+        }
+        cancelAnimationFrame(placing);
+        if (!placed || placed.size !== size || REDUCED) {
+          place(goal);
+          placed = { now: goal, size, key };
+          return;
+        }
+        /* same screen, other numbers: the browser's bars came or went (or the text changed height). Everything
+           glides to its new place in step with them, and does not jump. */
+        const from = placed.now,
+          t0 = performance.now();
+        placed.key = key;
+        const frame = (now) => {
+          const q = Math.min(1, (now - t0) / 280);
+          placed.now = between(from, goal, q * q * (3 - 2 * q));
+          place(placed.now);
+          if (q < 1) {
+            placing = requestAnimationFrame(frame);
+          }
+        };
+        placing = requestAnimationFrame(frame);
       } else {
+        cancelAnimationFrame(placing);
+        placed = null;
         scene.setLayout(el.clientHeight < 561 ? PLACING.low : PLACING.wide);
       }
     };
@@ -360,6 +412,8 @@ function Story({ onNoGL }) {
       onScroll();
     });
     ro.observe(el);
+    /* the probe that is as tall as what shows right now: it changes when a phone browser's bars come and go */
+    ro.observe(el.querySelector('.dvh'));
     /* once the fonts are in, the text has its real size: measure again */
     document.fonts.ready.then(() => {
       if (alive) {
@@ -372,6 +426,7 @@ function Story({ onNoGL }) {
     onScroll();
     return () => {
       alive = false;
+      cancelAnimationFrame(placing);
       removeEventListener('scroll', onScroll);
       ro.disconnect();
       labels.dispose();
@@ -635,7 +690,7 @@ function Story({ onNoGL }) {
         }
       >
         <style>{SCROLL_BUTTON_CSS}</style>
-        <div className="svh" aria-hidden="true" />
+        <div className="dvh" aria-hidden="true" />
 
         <div className="controls">
           {/* icons only: each button keeps its words as its name for screen readers, and shows them in a small label on hover and on keyboard focus */}
