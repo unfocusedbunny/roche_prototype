@@ -102,6 +102,11 @@ export const LAYOUTS = {
   },
 };
 
+/* The hop that hints the tubes can be picked (see the frame loop). Times in seconds: it starts `wait` after the page comes
+   to rest on the last step, each tube's hop lasts `length`, the next tube follows `gap` later, and the round repeats
+   `every`. `height` is how high, in the tube's own units (a tube is about 4 tall). */
+const HOP = { t: 0, wait: 1.1, length: 0.5, gap: 0.42, every: 4.4, height: 0.22 };
+
 /* Markers on each model: a point on the surface and the direction it faces (both in the model's own coordinates).
    The labels layer gives each one its title and note; the order here is the order there. */
 const MARKERS = {
@@ -1428,8 +1433,25 @@ export function createSanguiScene(opts) {
     const kk = cl(Math.min(p, 6) - 2, 0, 4),
       k0 = Math.min(3, Math.floor(kk)),
       ke = ease((kk - k0 - 0.08) / 0.84);
+    /* The pick step's cue: while the page rests there and nobody is touching anything, the tubes take turns at a small
+       hop, left to right, then wait and start again. It says "these can be picked" without a word. Any touch, a pick,
+       paused or reduced motion stops it, and it starts over after a moment's rest. */
+    const hopOn =
+      mode === 'scroll' &&
+      p >= 5.9 &&
+      !(tau > 0) &&
+      !rm &&
+      !paused &&
+      !drag &&
+      tubes.every((t) => now - t.touch > 2500);
+    HOP.t = hopOn ? HOP.t + dt : 0;
     tubes.forEach((t, i) => {
       const held = drag && drag.el === tubeGrabs[i];
+      const hopAt = ((HOP.t - HOP.wait) % HOP.every) - i * HOP.gap,
+        hop =
+          HOP.t > HOP.wait && hopAt > 0 && hopAt < HOP.length
+            ? Math.sin((Math.PI * hopAt) / HOP.length) * HOP.height
+            : 0;
       let x,
         y,
         z = 0,
@@ -1509,7 +1531,7 @@ export function createSanguiScene(opts) {
       t.x = x;
       t.stage = stage;
       t.pos.visible = p > 0.02 && s > 0.01 && !sw;
-      t.pos.position.set(x + t.off.x, y + t.off.y, z + t.off.z);
+      t.pos.position.set(x + t.off.x, y + t.off.y + hop * s, z + t.off.z);
       t.pos.scale.setScalar(Math.max(s, 1e-4));
       t.kick.quaternion.setFromAxisAngle(t.ka, t.kphi);
       t.usr.quaternion.copy(q);
