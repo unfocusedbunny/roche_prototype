@@ -158,6 +158,8 @@ function phonePlacing(stage) {
     /* where the room for the text starts: under the rack for step 1, under the tubes' names for steps 2 to 6 */
     text1Top,
     textTop,
+    /* "Pick one" stays near the tubes' caps and never climbs into the top row, so it is in view with them */
+    pickTop: Math.max(TOP_ROW + 6, (tubeY - tubeH / 2) * H - 78),
     sheetTop: TOP_ROW,
     /* 85 px under the model for its caption and its note */
     sheetGap: modelTop + 2 * r + 85 - TOP_ROW,
@@ -344,6 +346,7 @@ function Story({ onNoGL }) {
         const phone = phonePlacing(el);
         scene.setLayout(phone.layout);
         el.style.setProperty('--text-top', Math.round(phone.textTop) + 'px');
+        el.style.setProperty('--pick-top', Math.round(phone.pickTop) + 'px');
         el.style.setProperty('--text-top-1', Math.round(phone.text1Top) + 'px');
         el.style.setProperty('--sheet-top', Math.round(phone.sheetTop) + 'px');
         el.style.setProperty('--sheet-gap', Math.round(phone.sheetGap) + 'px');

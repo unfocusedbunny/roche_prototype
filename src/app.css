@@ -323,7 +323,7 @@ button {
 .s6a {
   left: 0;
   right: 0;
-  top: 11%;
+  top: 13.5%;
   text-align: center;
 }
 .s6a .hand {
@@ -736,6 +736,10 @@ button {
   display: none;
 }
 @media (max-aspect-ratio: 9/10) {
+  /* "Pick one" sits a little above the tubes' caps (--pick-top comes from phonePlacing() in App.jsx) */
+  .s6a {
+    top: var(--pick-top, 13.5%);
+  }
   .s1,
   .s2,
   .s3,
@@ -895,7 +899,7 @@ button {
     display: inline;
   }
   .s6a {
-    top: 62px;
+    top: var(--pick-top, 62px);
   }
 }
 /* the narrowest phones: a slightly smaller title, so its text and the V both fit, and smaller links, clear of the wordmark */
