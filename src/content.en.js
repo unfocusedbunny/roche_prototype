@@ -324,6 +324,10 @@ export const LINKS = {
   /* the CV icon's name for screen readers and voice control: it starts with the letters on screen */
   cvName: 'CV',
   figma: 'Figma',
+  /* the two links back to unfocused.ch, in the top-left corner */
+  site: 'unfocused.ch',
+  home: 'Home: unfocused.ch',
+  back: 'Back to Prototypes',
 };
 
 /* Says only what the page itself does; the host keeps ordinary server logs like any website. */

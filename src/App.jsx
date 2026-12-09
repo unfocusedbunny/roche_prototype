@@ -24,7 +24,7 @@ import {
   SHOW_GAPS,
 } from './content.js';
 import { langHref, keepLang } from './lang.js';
-import { FIGMA_URL, CV_FILE } from './links.js';
+import { FIGMA_URL, CV_FILE, HOME_URL, PROTOTYPES_URL } from './links.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 0 before a, 1 after b, eased in between */
@@ -750,6 +750,24 @@ function Story({ onNoGL }) {
           </button>
         </div>
 
+        {/* top-left corner: back to unfocused.ch, the bunny home and the arrow to the Prototypes folder (9 Dec 2026) */}
+        <nav className="links home-links" aria-label={LINKS.site}>
+          <a className="icon" href={HOME_URL} aria-label={LINKS.home} data-tip={LINKS.home}>
+            {/* the bunny ears of unfocused.ch */}
+            <svg viewBox="10 10 80 80" aria-hidden="true" fill="currentColor">
+              <ellipse cx="38" cy="50" rx="10" ry="30" transform="rotate(-20 38 50)" />
+              <ellipse cx="62" cy="50" rx="10" ry="30" transform="rotate(20 62 50)" />
+              <path d="M41 64 Q50 60 59 64 L57 78 Q50 85 43 78 Z" />
+            </svg>
+          </a>
+          <a className="icon" href={PROTOTYPES_URL} aria-label={LINKS.back} data-tip={LINKS.back}>
+            {/* a soft arrow made of two of the bunny's ears */}
+            <svg viewBox="10 10 80 80" aria-hidden="true" fill="currentColor">
+              <ellipse cx="44" cy="33" rx="11" ry="26" transform="rotate(50 44 33)" />
+              <ellipse cx="44" cy="67" rx="11" ry="26" transform="rotate(-50 44 67)" />
+            </svg>
+          </a>
+        </nav>
         {/* icons only, like the two buttons below: the words are each link's name and its hover label */}
         <nav className="links" aria-label={LINKS.label}>
           {/* the CV is spelled out, so that someone looking for it finds it at a glance */}

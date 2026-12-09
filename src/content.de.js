@@ -278,6 +278,9 @@ export const LINKS = {
   cvShort: 'CV',
   cvName: 'CV, Lebenslauf (Englisch)',
   figma: 'Figma',
+  site: 'unfocused.ch',
+  home: 'Startseite: unfocused.ch (Englisch)',
+  back: 'Zurück zum Ordner Prototypes (Englisch)',
 };
 
 export const PRIVACY = {

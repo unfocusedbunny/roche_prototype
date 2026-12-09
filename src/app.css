@@ -530,6 +530,20 @@ button {
 .links .icon {
   display: block;
 }
+/* home and back to unfocused.ch: the same bare icons, mirrored into the top-left corner, labels opening to the right */
+.home-links {
+  right: auto;
+  left: 20px;
+  top: 10px;
+}
+/* the wordmark sits a little lower, clear of the two icons above it */
+.head {
+  top: calc(5% + 20px);
+}
+.home-links .icon::after {
+  right: auto;
+  left: 0;
+}
 /* the note above the switch on the German page: small, on the red title page only (--t is 0 there and 1 on the light pages) */
 .lang-note {
   position: absolute;
@@ -918,6 +932,21 @@ button {
     padding: 0 14px;
     font-size: 0.875rem;
   }
+  /* phones: the bunny and the arrow a little smaller, before the wordmark in the one top row */
+  .home-links {
+    right: auto;
+    left: 4px;
+    padding: 0;
+    gap: 0;
+  }
+  .home-links .icon {
+    width: 32px;
+    height: 44px;
+    padding: 8px 0;
+  }
+  .head {
+    left: 72px;
+  }
   .links .long {
     display: none;
   }
@@ -936,6 +965,9 @@ button {
   .links {
     padding: 0 10px;
     font-size: 0.8125rem;
+  }
+  .home-links {
+    padding: 0;
   }
 }
 
