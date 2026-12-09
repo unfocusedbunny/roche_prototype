@@ -626,8 +626,9 @@ button {
 .privacy .lang {
   position: relative;
   display: inline-block;
-  margin-left: 1.1em;
-  padding: 10px 0;
+  /* 2px more on each side to tap (at least 24px wide on phones), drawn in the same place */
+  margin-left: calc(1.1em - 2px);
+  padding: 10px 2px;
   font-size: var(--privacy);
   font-weight: var(--privacy-weight);
   text-decoration: none;

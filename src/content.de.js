@@ -276,6 +276,7 @@ export const LINKS = {
   aboutShort: 'Über',
   cv: 'Lebenslauf (Englisch)',
   cvShort: 'CV',
+  cvName: 'CV, Lebenslauf (Englisch)',
   figma: 'Figma',
 };
 
@@ -308,6 +309,7 @@ export const LANGUAGE = {
   other: 'en',
   label: 'EN',
   tip: 'English version',
+  name: 'EN, English version',
   /* shown under the switch on the title page. Translated from Mimi's English sentence: DRAFT. */
   note: 'Deutsche Fassung mit KI übersetzt und geprüft.',
 };
