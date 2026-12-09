@@ -30,7 +30,7 @@ export const TITLE = {
 /* One entry per scroll step, 1 to 6. Each line fades in a moment after the one before it. */
 export const STEPS = {
   1: [
-    'I have chronic anemia, so my blood gets checked regularly.',
+    'I have chronic anaemia, so my blood gets checked regularly.',
     'I’m usually told a number on the phone between appointments, and it means nothing to me: I don’t know what’s normal or where I stand.',
   ],
   2: [
@@ -321,6 +321,8 @@ export const LINKS = {
   cv: 'CV',
   /* the two letters shown in the top corner */
   cvShort: 'CV',
+  /* the CV icon's name for screen readers and voice control: it starts with the letters on screen */
+  cvName: 'CV',
   figma: 'Figma',
 };
 
@@ -355,6 +357,8 @@ export const LANGUAGE = {
   other: 'de',
   label: 'DE',
   tip: 'Deutsche Version',
+  /* its name for screen readers and voice control: it starts with the letters on screen, so "click DE" works */
+  name: 'DE, Deutsche Version',
   /* the note under the switch on the German page (see content.de.js); the English page shows none. Mimi's wording, 19 Nov 2026. */
   note: 'German version translated and checked with AI.',
 };

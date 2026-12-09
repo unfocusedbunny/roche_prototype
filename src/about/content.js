@@ -49,7 +49,7 @@ export const WHY = {
   heading: 'Context',
   /* Mimi's story, dictated on 15 Nov 2026 and shortened by Claude Code. No values of her own appear. */
   story:
-    'I have chronic anemia, so my blood gets checked regularly. I’m usually told a number on the phone between appointments, and it means nothing to me: I don’t know what’s normal or where I stand. Pasting my results into an AI would explain them, but that means handing over my health data. So I built what I wanted: **pick a value and see where it sits**, against an example range and against people of your sex and age, **with nothing stored**.',
+    'I have chronic anaemia, so my blood gets checked regularly. I’m usually told a number on the phone between appointments, and it means nothing to me: I don’t know what’s normal or where I stand. Pasting my results into an AI would explain them, but that means handing over my health data. So I built what I wanted: **pick a value and see where it sits**, against an example range and against people of your sex and age, **with nothing stored**.',
 };
 
 export const WHAT = {
@@ -61,7 +61,7 @@ export const WHAT = {
   },
   /* Mimi's own text of 16 Nov 2026, with her reasons kept; tidied by Claude Code */
   points: [
-    '**Pick a vial**: blood fats (yellow cap), blood count and sugar (purple) or iron (rust red), with medically accurate cap colours. We started with vials that belonged to three different example patients. To keep the next steps simple, **we made the user the patient** instead.',
+    '**Pick a vial**: blood fats (yellow cap), blood count and sugar (purple) or iron (rust red), with realistic cap colours. We started with vials that belonged to three different example patients. To keep the next steps simple, **we made the user the patient** instead.',
     'Once a vial is picked, the camera dives in and lands on a [3D model](#model) you can turn, with labels that tell you more. It is **a stylised version of what the result measures**. I thought this was a fun way to engage the user.',
     'Each result is explained in plain words and shown against an example range and against a crowd from a [US health survey](https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2015). You can **slide to any number and switch the crowd**. Seeing data this way has always been crucial for understanding what a result actually means for me.',
     'The beauty of entering your own numbers is that **nothing has to be uploaded, stored or sent to an AI model**. A real version might offer a way to upload a whole blood test result.',

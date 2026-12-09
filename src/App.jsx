@@ -480,6 +480,9 @@ function Story({ onNoGL }) {
       const pos = window.scrollY / el.clientHeight;
       if (!touching && down && pos > 5.5 && pos < 5.995) {
         toEnd();
+      } else if (!touching && pos > 6.005) {
+        /* past the end: see the lock below */
+        toEnd();
       }
     };
     const onScroll = () => {
@@ -532,8 +535,15 @@ function Story({ onNoGL }) {
     };
   }, [mode, toEnd]);
 
-  /* While a tube is open the page must not scroll; the results column scrolls by itself */
+  /* While a tube is open the page must not scroll; the results column scrolls by itself.
+     While a phone browser's bars show, the page can scroll a little past the end (the track is as tall as the screen
+     without the bars), which lifts the stage and cuts off the wordmark; locked there, it stayed cut off until a reload
+     (Mimi, Dec 9, iPhone). So the page goes back to the end before it locks. */
   useEffect(() => {
+    const end = 6 * stage.current.clientHeight;
+    if (mode !== 'scroll' && window.scrollY > end) {
+      window.scrollTo(0, end);
+    }
     document.documentElement.classList.toggle('locked', mode !== 'scroll');
     if (mode === 'model' && back.current) {
       back.current.focus({ preventScroll: true });
@@ -746,7 +756,7 @@ function Story({ onNoGL }) {
           <a
             className="icon letters"
             href={'./' + CV_FILE}
-            aria-label={LINKS.cv}
+            aria-label={LINKS.cvName}
             data-tip={LINKS.cv}
           >
             {LINKS.cvShort}
@@ -904,7 +914,7 @@ function Story({ onNoGL }) {
             href={langHref(LANGUAGE.other)}
             lang={LANGUAGE.other}
             hrefLang={LANGUAGE.other}
-            aria-label={LANGUAGE.tip}
+            aria-label={LANGUAGE.name}
             data-tip={LANGUAGE.tip}
           >
             {LANGUAGE.label}
