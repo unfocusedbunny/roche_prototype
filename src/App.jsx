@@ -761,10 +761,15 @@ function Story({ onNoGL }) {
             </svg>
           </a>
           <a className="icon" href={PROTOTYPES_URL} aria-label={LINKS.back} data-tip={LINKS.back}>
-            {/* a soft arrow made of two of the bunny's ears */}
-            <svg viewBox="10 10 80 80" aria-hidden="true" fill="currentColor">
-              <ellipse cx="44" cy="33" rx="11" ry="26" transform="rotate(50 44 33)" />
-              <ellipse cx="44" cy="67" rx="11" ry="26" transform="rotate(-50 44 67)" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M15 5l-7 7 7 7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </a>
         </nav>
