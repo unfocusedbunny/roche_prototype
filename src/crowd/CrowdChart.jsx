@@ -1,7 +1,7 @@
 /*
  * Sangui crowd chart: "the hill". Try a number, try a crowd.
- * Top to bottom: the number, the answer, a hint on what to do, the hill with a line at the number, the slider that moves
- * the number, the buttons that change the crowd, a line of text, the small print.
+ * Top to bottom: the number, what it means, a hint on what to do, the hill with a line at the number, the slider that
+ * moves the number, the buttons that change the crowd, where the number sits in that crowd, the small print.
  *
  * Dragging is direct. A change of crowd glides (at once with reduced motion).
  *
@@ -272,6 +272,13 @@ export default function CrowdChart({ v, who, setWho }) {
   const text =
     (v.chart.textAt && v.chart.textAt[number]) ||
     (v.chart.text && (Array.isArray(v.chart.text) ? v.chart.text : v.chart.text[zone]));
+  /* every text this value can show: one for all numbers, or one per zone, plus any written for one exact number */
+  const texts = v.chart.text
+    ? [
+        ...(Array.isArray(v.chart.text) ? [v.chart.text] : Object.values(v.chart.text)),
+        ...Object.values(v.chart.textAt || {}),
+      ]
+    : [];
   const n = belowCount(data, group, value),
     people = CHART.groups[who.sex] + ' ' + CHART.ages[who.age];
   const lead = fill(CHART.answer[answerKind(n)], { n }),
@@ -282,10 +289,19 @@ export default function CrowdChart({ v, who, setWho }) {
       <p className="value">
         <span className="big">{num(number)}</span> <span className="mono unit">{v.unit}</span>
       </p>
-      {/* role="status": said aloud after a change, so a screen reader hears what the slider or the buttons did */}
-      <p className="reading" role="status">
-        <b>{lead}</b> {rest}
-      </p>
+      {/* What the number means comes first, right under it (Mimi, 10 Dec 2026). The box is as tall as the longest of this
+          value's texts, all of which lie in it unseen, so the picture below does not move while the number is dragged. */}
+      {text ? (
+        <div className="notes">
+          {texts.map((t) => (
+            <p key={t[0] + t[1]} className="note" aria-hidden={t !== text}>
+              <b>{t[0]}</b> {t[1]}
+            </p>
+          ))}
+        </div>
+      ) : (
+        SHOW_GAPS && <p className="gap mono">{RESULTS.textGap}</p>
+      )}
 
       <p className="try">{CHART.hint}</p>
       <div ref={box} className="hill">
@@ -340,13 +356,11 @@ export default function CrowdChart({ v, who, setWho }) {
           onPick={(age) => setWho((w) => ({ ...w, age }))}
         />
       </div>
-      {text ? (
-        <p className="note">
-          <b>{text[0]}</b> {text[1]}
-        </p>
-      ) : (
-        SHOW_GAPS && <p className="gap mono">{RESULTS.textGap}</p>
-      )}
+      {/* where the number sits in the crowd, under the buttons that choose the crowd.
+          role="status": said aloud after a change, so a screen reader hears what the slider or the buttons did */}
+      <p className="reading" role="status">
+        <b>{lead}</b> {rest}
+      </p>
 
       <CrowdNote v={v} who={who} className="small mono demo-line" />
       {v.chart.footnote && <p className="small mono">{v.chart.footnote}</p>}

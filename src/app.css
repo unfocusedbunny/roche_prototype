@@ -399,8 +399,17 @@ button {
   margin: 2.2rem 0 1rem;
   font-variant-numeric: tabular-nums;
 }
+/* What the number means comes first and its verdict ("Low:", "In range:") is the largest text in the chart; the
+   explanation after it stays at reading size. Larger type for all of it made the long texts four lines tall, and the
+   room kept free for them left a hole under the short ones (Mimi, 10 Dec 2026). */
+.results .crowd .note {
+  line-height: 1.45;
+}
+.results .crowd .note b {
+  font-size: max(1.125rem, calc(var(--body) * 0.9));
+}
 .results .reading {
-  font-size: calc(var(--body) * 0.86);
+  font-size: max(0.875rem, calc(var(--body) * 0.66));
   line-height: 1.45;
   margin-top: 1rem;
 }

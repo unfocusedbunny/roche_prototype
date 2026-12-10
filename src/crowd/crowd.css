@@ -133,11 +133,22 @@
   font-size: 1rem;
   line-height: 1.4;
 }
+/* what the number means: all of a value's texts share one place, and only the one that applies shows */
+.crowd .notes {
+  display: grid;
+  margin-top: 1rem;
+}
 .crowd .note {
+  grid-area: 1 / 1;
   font-size: 1rem;
   line-height: 1.4;
-  margin-top: 1rem;
-  min-height: 2.8em;
+}
+.crowd .note[aria-hidden='true'] {
+  visibility: hidden;
+}
+/* where the number sits in the crowd: under the crowd's buttons, with air before the small print */
+.crowd .reading {
+  margin-bottom: 1rem;
 }
 .crowd .gap {
   margin-top: 0.6rem;
