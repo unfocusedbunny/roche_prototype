@@ -41,7 +41,7 @@ export const STEPS = {
     'Eine US-Gesundheitsstudie* dient als Referenz, um die Werte nach Altersgruppe und Geschlecht einzuordnen.',
   ],
   small: {
-    4: '*Daten: NHANES 2015–2016 (CDC). Ich habe amerikanische Daten verwendet, weil sie frei zugänglich sind und ich schnell an sie herankam.',
+    4: '*Daten: NHANES 2015–2016, für Ferritin 2017–2018 (CDC). Ich habe amerikanische Daten verwendet, weil sie frei zugänglich sind und ich schnell an sie herankam.',
   },
   5: {
     heading: 'Das sind Beispielröhrchen.',
@@ -139,9 +139,35 @@ export const TUBES = [
   {
     owner: 'Eisen',
     values: [
+      /* Ferritin: translated with AI from the English texts Mimi confirmed on 10 Dec 2026. Not in the German review of Nov 2026. */
       value(
         2,
         0,
+        {
+          name: 'Ferritin',
+          lead: 'Dieses Eisen ist im Einsatz und transportiert Sauerstoff. Ferritin zeigt, wie viel Eisen gespeichert ist.',
+          body: 'Ferritin ist ein Protein in Ihren Zellen, das Eisen speichert. Der Bluttest darauf ist ein indirektes Maß dafür, wie viel Eisen Ihr Körper in Reserve hat.',
+        },
+        {
+          unitName: 'Mikrogramm pro Liter',
+          text: {
+            below: [
+              'Niedrig:',
+              'die Eisenspeicher sind niedrig. Häufige Ursachen sind zu wenig Eisen in der Nahrung, starke Regelblutungen oder anderer Blutverlust, Blutungen in Magen oder Darm oder eine schlechte Eisenaufnahme.¹',
+            ],
+            in: ['Im Bereich:', 'eine typische Menge für diesen Bereich.'],
+            above: [
+              'Hoch:',
+              'nicht immer eine Frage des Eisens: Lebererkrankungen, Entzündungen, eine Autoimmunerkrankung oder eine Schilddrüsenüberfunktion können den Wert erhöhen. Ebenso häufige Bluttransfusionen oder zu viel Eisen im Körper (Hämochromatose).¹',
+            ],
+          },
+          footnote:
+            'Ferritin stammt aus der Erhebungsrunde 2017–2018, die anderen Werte aus 2015–2016.',
+        },
+      ),
+      value(
+        2,
+        1,
         {
           name: 'Serumeisen',
           lead: 'Dieses Eisen zählt Ihr Test nicht mit. Er misst das Eisen, das in Ihrem Blut unterwegs ist.',
@@ -253,7 +279,7 @@ export const CHART = {
 
   demo: 'Eine Demo: Sie kann keinen echten Bluttest beurteilen, und nichts, was Sie hier tun, wird gespeichert.',
   source: {
-    crowd: 'Vergleichsgruppe: {people} {sex} aus der NHANES-Studie der CDC, 2015 bis 2016.',
+    crowd: 'Vergleichsgruppe: {people} {sex} aus der NHANES-Studie der CDC, {from} bis {to}.',
     range: '* Beispielbereich: ABIM-Tabelle, Jan. 2026.',
   },
 

@@ -42,7 +42,7 @@ export const STEPS = {
   4: ['A US health survey* is used as a reference to map the values against age ranges and sexes.'],
   /* small print under a step's text, on the same page. Step 4: which data, and why this data. Mimi's wording, 16 Nov 2026. */
   small: {
-    4: '*Data: NHANES 2015–2016 (CDC). I used American data because it is open and I could get my hands on it quickly.',
+    4: '*Data: NHANES 2015–2016, and 2017–2018 for ferritin (CDC). I used American data because it is open and I could get my hands on it quickly.',
   },
   5: {
     heading: 'These are example tubes.',
@@ -75,6 +75,7 @@ export const STEPS = {
                        (below: under a · in: from a to under b · above: b or more)
              textAt    { '9.0': [bold start, rest] }: a text of its own for one exact number, as the chart shows it
              sources   the footnotes the texts point to with ¹ ², shown in the small print under the chart
+             footnote  one more line of small print under the chart (ferritin: which survey round it comes from)
              pastNote  true: a small note at the right edge says how many of 100 are past the window (HbA1c only) */
 export const TUBES = [
   {
@@ -163,6 +164,43 @@ export const TUBES = [
   {
     owner: 'Iron',
     values: [
+      {
+        /* Ferritin, the first tab of the iron tube (Mimi, 10 Dec 2026). The survey round the other values come from
+         (2015–2016) measured ferritin only in young children and in women aged 12 to 49, so its crowd comes from the
+         next round, 2017–2018; `footnote` says so under the chart.
+         Drafted with AI and confirmed by Mimi on 10 Dec 2026: the lead and body, the three texts under the slider (their
+         causes are the ones MedlinePlus lists) and the starting number 30. */
+        key: 'ferritin',
+        name: 'Ferritin',
+        lead: 'This iron is at work, carrying oxygen. Ferritin shows how much iron is in store.',
+        body: 'Ferritin is a protein inside your cells that stores iron. A blood test for it is an indirect measure of how much iron your body has in reserve.',
+        value: '30',
+        unit: 'µg/L',
+        chart: {
+          data: 'ferritin',
+          unitName: 'micrograms per litre',
+          /* lopsided like HbA1c, so the chart stops at 500 and says how many people are past the edge */
+          window: [0, 500],
+          range: { m: [24, 336], w: [24, 307] },
+          pastNote: true,
+          text: {
+            below: [
+              'Low:',
+              'iron stores are low. Common causes are too little iron in food, heavy periods or other blood loss, bleeding in the stomach or gut, or iron that is absorbed poorly.¹',
+            ],
+            in: ['In range:', 'a typical amount for this range.'],
+            above: [
+              'High:',
+              'not always about iron: liver disease, inflammation, an autoimmune condition or an overactive thyroid can raise it. So can frequent blood transfusions, or too much iron in the body (haemochromatosis).¹',
+            ],
+          },
+          sources: [
+            '¹ MedlinePlus, “Ferritin blood test”, US National Library of Medicine, reviewed Jan 2026.',
+          ],
+          footnote:
+            'Ferritin comes from the survey’s 2017–2018 round; the other values from 2015–2016.',
+        },
+      },
       {
         key: 'iron',
         name: 'Serum iron',
@@ -299,7 +337,7 @@ export const CHART = {
   /* the small print at the very bottom */
   demo: 'A demo: it can’t judge a real blood test, and nothing you do here is stored.',
   source: {
-    crowd: 'Crowd: {people} {sex} in the CDC’s NHANES survey, 2015 to 2016.',
+    crowd: 'Crowd: {people} {sex} in the CDC’s NHANES survey, {from} to {to}.',
     range: '* Example range: ABIM table, Jan 2026.',
   },
 

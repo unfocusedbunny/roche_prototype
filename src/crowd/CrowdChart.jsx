@@ -132,7 +132,7 @@ function Hill({ v, who, value, onValue, width, glideKey, label }) {
         ].filter(([at]) => at >= from && at <= to)
       : [];
   /* axis numbers: whole steps, far enough apart to read, and never under one of the range's own numbers */
-  const every = [1, 2, 5, 10, 20].find((st) => st * perUnit >= 34) || 50,
+  const every = [1, 2, 5, 10, 20, 50, 100, 200].find((st) => st * perUnit >= 34) || 500,
     ticks = [];
   for (let t = Math.ceil(from / every) * every; t <= to + 1e-9; t += every) {
     if (!edges.some(([at, text]) => Math.abs(x(at) - x(t)) < String(text).length * 4 + 14)) {
@@ -225,10 +225,13 @@ function Hill({ v, who, value, onValue, width, glideKey, label }) {
 
 /* The demo line: what this is, and how many people the crowd holds. It sits under the chart; the prototype also shows it at the bottom of the page. */
 export function CrowdNote({ v, who, className }) {
-  const people = crowds.values[v.chart.data].groups[who.sex + who.age].n;
+  const data = crowds.values[v.chart.data],
+    people = data.groups[who.sex + who.age].n,
+    /* the survey round: most values come from the file's own years, ferritin from a later round */
+    [from, to] = data.years || crowds.years;
   return (
     <p className={className}>
-      {CHART.demo} {fill(CHART.source.crowd, { people, sex: CHART.groupsCount[who.sex] })}
+      {CHART.demo} {fill(CHART.source.crowd, { people, sex: CHART.groupsCount[who.sex], from, to })}
     </p>
   );
 }
@@ -346,6 +349,7 @@ export default function CrowdChart({ v, who, setWho }) {
       )}
 
       <CrowdNote v={v} who={who} className="small mono demo-line" />
+      {v.chart.footnote && <p className="small mono">{v.chart.footnote}</p>}
       {range && <p className="small mono">{CHART.source.range}</p>}
       {v.chart.sources &&
         v.chart.sources.map((line) => (
